@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Helper</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-image: radial-gradient(circle at top right, #312e81, #1e1b4b, #0f172a);
+            background-attachment: fixed;
+        }
+
+        .matrix-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+
+        .matrix-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .matrix-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .matrix-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="text-slate-200 min-h-screen p-3 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full mx-auto space-y-8">
+
+        <!-- Header -->
+        <header class="text-center py-6">
+
+            <div class="inline-block p-4 rounded-full bg-brand-500/20 mb-4 shadow-[0_0_30px_rgba(139,92,246,0.3)]">
+                <i class="fa-solid fa-scale-balanced text-4xl text-brand-400"></i>
+            </div>
+
+            <h1 class="text-4xl md:text-5xl font-heading font-bold bg-clip-text text-transparent bg-gradient-to-r from-brand-400 to-pink-400">
+                Decision Helper
+            </h1>
+
+            <p class="mt-3 text-slate-400 text-lg">
+                Make better choices through weighted analysis.
+            </p>
+
+        </header>
+
+        <!-- Top Sections -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Options -->
+            <section class="glass-card rounded-2xl p-5 lg:p-8 flex flex-col h-full">
+
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="fa-solid fa-list-ul text-brand-400 text-xl"></i>
+
+                    <h2 class="text-2xl font-heading font-semibold text-white">
+                        1. Define Options
+                    </h2>
+                </div>
+
+                <p class="text-slate-400 text-sm mb-4">
+                    What are the choices you are considering?
+                </p>
+
+                <!-- RESPONSIVE FORM -->
+                <form id="option-form" class="flex flex-col sm:flex-row gap-2 mb-6">
+
+                    <input
+                        type="text"
+                        id="option-input"
+                        placeholder="e.g., Option A, Car B..."
+                        required
+                        class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all text-white placeholder-slate-500"
+                    >
+
+                    <button
+                        type="submit"
+                        class="w-full sm:w-auto bg-brand-600 hover:bg-brand-500 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        Add
+                    </button>
+
+                </form>
+
+                <div class="flex-1 overflow-y-auto pr-2">
+                    <ul id="options-list" class="space-y-3"></ul>
+                </div>
+
+            </section>
+
+            <!-- Criteria -->
+            <section class="glass-card rounded-2xl p-5 lg:p-8 flex flex-col h-full">
+
+                <div class="flex items-center gap-3 mb-6">
+                    <i class="fa-solid fa-tags text-brand-400 text-xl"></i>
+
+                    <h2 class="text-2xl font-heading font-semibold text-white">
+                        2. Define Criteria
+                    </h2>
+                </div>
+
+                <p class="text-slate-400 text-sm mb-4">
+                    What factors matter? Assign a weight (1-10) for importance.
+                </p>
+
+                <!-- RESPONSIVE FORM -->
+                <form id="criterion-form" class="flex flex-col sm:flex-row gap-2 mb-6">
+
+                    <input
+                        type="text"
+                        id="criterion-input"
+                        placeholder="e.g., Price, Safety..."
+                        required
+                        class="flex-1 bg-white/5 border border-white/10 rounded-lg px-4 py-3 focus:ring-2 focus:ring-brand-500 focus:border-transparent outline-none transition-all text-white placeholder-slate-500"
+                    >
+
+                    <div class="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-3 sm:py-0">
+                        <span class="text-xs text-slate-400 font-medium">
+                            Wt:
+                        </span>
+
+                        <input
+                            type="number"
+                            id="criterion-weight"
+                            min="1"
+                            max="10"
+                            value="5"
+                            required
+                            class="w-12 bg-transparent text-white text-center outline-none"
+                        >
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="w-full sm:w-auto bg-brand-600 hover:bg-brand-500 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        Add
+                    </button>
+
+                </form>
+
+                <div class="flex-1 overflow-y-auto pr-2">
+                    <ul id="criteria-list" class="space-y-4"></ul>
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Matrix -->
+        <section class="glass-card rounded-2xl p-5 lg:p-8 w-full">
+
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-table-cells text-brand-400 text-xl"></i>
+
+                    <h2 class="text-2xl font-heading font-semibold text-white">
+                        3. Rate Options
+                    </h2>
+                </div>
+
+                <div class="text-sm text-slate-400">
+                    Score each option (1-10)
+                </div>
+
+            </div>
+
+            <div
+                id="matrix-alert"
+                class="bg-brand-500/10 border border-brand-500/20 text-brand-200 px-4 py-3 rounded-lg flex items-start gap-3"
+            >
+                <i class="fa-solid fa-circle-info mt-0.5"></i>
+
+                <p>
+                    Please add at least one option and one criterion to start scoring.
+                </p>
+            </div>
+
+            <div id="matrix-wrapper" class="hidden overflow-x-auto matrix-container pb-4">
+
+                <table class="w-full text-left border-collapse min-w-max">
+
+                    <thead>
+                        <tr id="matrix-header" class="border-b border-white/10">
+
+                            <th class="p-4 text-slate-400 font-medium sticky left-0 bg-[#161b33] z-10 w-48 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.5)]">
+                                Options \ Criteria
+                            </th>
+
+                        </tr>
+                    </thead>
+
+                    <tbody id="matrix-body"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="mt-8 text-center flex justify-center">
+
+                <button
+                    id="calculate-btn"
+                    class="hidden w-full sm:w-auto bg-gradient-to-r from-brand-600 to-pink-600 hover:from-brand-500 hover:to-pink-500 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-[0_0_20px_rgba(139,92,246,0.4)] hover:shadow-[0_0_30px_rgba(139,92,246,0.6)] transition-all transform hover:-translate-y-1 flex items-center justify-center gap-3"
+                >
+                    <i class="fa-solid fa-calculator"></i>
+                    Calculate Results
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Results -->
+        <section id="results-section" class="hidden glass-card rounded-2xl p-5 lg:p-8 w-full mb-12 fade-in">
+
+            <div class="flex items-center gap-3 mb-8">
+                <i class="fa-solid fa-trophy text-yellow-400 text-2xl"></i>
+
+                <h2 class="text-3xl font-heading font-bold text-white">
+                    Results
+                </h2>
+            </div>
+
+            <!-- RESPONSIVE GRID -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+
+                <!-- Winner -->
+                <div class="md:col-span-1 flex flex-col justify-center items-center p-6 bg-white/5 rounded-xl border border-white/10 text-center">
+
+                    <p class="text-slate-400 mb-2 uppercase tracking-wider text-sm font-semibold">
+                        The Best Choice Is
+                    </p>
+
+                    <h3
+                        id="winner-name"
+                        class="text-4xl font-heading font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-emerald-600 mb-2 break-words w-full"
+                    >
+                        Option X
+                    </h3>
+
+                    <div class="mt-4 inline-block px-4 py-2 rounded-full bg-brand-500/20 text-brand-300 font-medium border border-brand-500/30">
+                        Score:
+                        <span id="winner-score" class="font-bold text-white">
+                            0
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- Chart -->
+                <div class="md:col-span-2 relative h-56 md:h-80 w-full bg-white/5 rounded-xl p-4 border border-white/10">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+
+            </div>
+
+            <!-- Breakdown -->
+            <div class="mt-8 pt-6 border-t border-white/10">
+
+                <h4 class="text-lg font-heading font-semibold text-white mb-4">
+                    Detailed Breakdown
+                </h4>
+
+                <div class="overflow-x-auto matrix-container pb-2">
+
+                    <table class="w-full text-left text-sm border-collapse min-w-max">
+
+                        <thead id="breakdown-header" class="border-b border-white/10 text-slate-400">
+                        </thead>
+
+                        <tbody id="breakdown-body" class="divide-y divide-white/5">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="text-center text-slate-500 text-sm pb-8">
+            &copy;
+            <span id="year"></span>
+            Decision Helper
+        </footer>
+
+    </div>
+
+    <script src="app.js"></script>
+
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+
+</body>
+</html>
